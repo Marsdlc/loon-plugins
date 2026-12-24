@@ -1,0 +1,14 @@
+#!name=闲鱼/阿里系 AMDC 拦截增强
+#!desc=通用拦截阿里系（闲鱼/淘宝等）所有 IP 与端口的 AMDC 调度请求，并禁用闲鱼 QUIC(UDP 443)，防止去广告插件被直连通道绕过。
+#!author=Mars
+#!date=2026-12-24
+
+# 说明：
+# 1. 阿里系 App 会通过多个变动 IP（如 59.82.34.148:80、59.82.34.255:80、59.82.14.162:80 等）请求 /amdc/mobileDispatch 获取私有直连通道，绕过域名与 MitM。
+# 2. 本插件使用通用 URL-REGEX 拦截所有 IP/端口的明文 AMDC 调度请求，并拦截 amdc.m.taobao.com 域名及闲鱼 QUIC (UDP 443)。
+# 3. 首次启用本插件若闲鱼仍走旧直连缓存，请保持本插件开启并卸载重装闲鱼以清除本地 AMDC 缓存。
+
+[Rule]
+URL-REGEX,^http:\/\/[^\/]+\/amdc\/mobileDispatch,REJECT
+DOMAIN,amdc.m.taobao.com,REJECT
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,goofish.com)),REJECT-DROP
