@@ -9,6 +9,7 @@
 | 小红书屏蔽首页及本地视频 | 过滤首页和本地信息流，仅保留 `type=normal` 的条目 | [订阅](https://raw.githubusercontent.com/Marsdlc/loon-plugins/main/plugins/XiaoHongShuBlockVideo.plugin) |
 | 闲鱼去广告 | 净化开屏、首页、搜索、我的页面及推荐信息流，含 AMDC 处理 | [订阅](https://raw.githubusercontent.com/Marsdlc/loon-plugins/main/plugins/GoofishAds.plugin) |
 | 闲鱼/阿里系 AMDC 拦截增强 | 通用拦截阿里系所有 IP/端口的 AMDC 调度请求，并禁用闲鱼 QUIC(UDP 443) | [订阅](https://raw.githubusercontent.com/Marsdlc/loon-plugins/main/plugins/FleaMarketAMDCFix.plugin) |
+| 瑞幸咖啡去广告增强 | 拦截 HTTPDNS/IP 调度，并用合法加密空响应静默屏蔽开屏、首页/菜单弹窗、推广卡片及 AI Lucky 浮窗 | [订阅](https://raw.githubusercontent.com/Marsdlc/loon-plugins/main/plugins/LuckinCoffeeAds.plugin) |
 
 ## 使用方法
 
