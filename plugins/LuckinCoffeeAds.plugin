@@ -1,0 +1,31 @@
+#!name=瑞幸咖啡去广告增强
+#!desc=拦截瑞幸 HTTPDNS/IP 调度防绕过，并以瑞幸合法加密空成功响应静默屏蔽开屏广告、首页/菜单弹窗、视觉动效、首页推广卡片、秒杀弹窗、AI Lucky 浮窗及「我的」页面冗余模块（不弹网络错误提示）。
+#!author=Mars
+#!date=2026-12-24
+
+# 说明：
+# 1. 瑞幸通过腾讯 HTTPDNS (119.29.29.87/89) 与 netmanager.lkcoffee.com 下发直连 IP（如 152.136.248.40）绕过域名 MitM。
+# 2. 瑞幸 capi.lkcoffee.com 客户端会强制解密响应密文；直接 reject 或返回明文 {} 会触发 "Your network is unavailable" 提示。
+# 3. 本插件通过 mock-response-body 返回瑞幸服务器签发的合法加密空成功密文，静默去除所有广告且无报错提示，无需外部 JS。
+
+[Rule]
+# 拦截瑞幸使用的腾讯 HTTPDNS 与自研 IP 调度（防止换 IP 绕过 MitM）
+IP-CIDR,119.29.29.87/32,REJECT,no-resolve
+IP-CIDR,119.29.29.89/32,REJECT,no-resolve
+DOMAIN,netmanager.lkcoffee.com,REJECT
+
+[Rewrite]
+# 开屏广告、首页/菜单触达弹窗、视觉动效弹窗
+^https?:\/\/capi\.lkcoffee\.com\/resource\/m\/sys\/(app\/adpos|homePage\/contactor\/modules|menu\/contactor\/modules|visual\/effect\/modules) mock-response-body data-type=text data="wGuXh3k6ipVNTOP-PKFGfOysIhsvhcF4N2SiR2GSyucpYEtgD4-CYIMARDl628MA3oZuAIZTcm2DHfDflXrnIVy6oQMjmu6jupfsf-gH2CBOBz7MAQnTfelaat0MrHfshNIQ_lEYLS37mM0gGzsQVqvgy06Df5m6ibgN2lHBjSreMHYshoUPLfAqoEMVRuAHllimYzShILtcmN6Vi3kK3_-WkhN4Dx7-RvZJjWtknAboFtPlSVUiuQkBr-bHHX2UM8jiwKEd82aAHfP_BUs6_Mywj7NZc5zq-DbYeV2N60w3KHJ0QFBjVNPMP9Q9D5pX4AnSqE_I5ACa9woRbUyHQ8UpOep4ZXelkaEIcmfvYj9lT2-mZIC6Q1ZsRs2C7-wsofkw7unUgUa_xyPdyDzya6R4gLq-GrYkJgpTOQMr3RkeDRJ3gU8XGCW-LZh-HtMv4g5vH6uXKRJjoYxqNzoJy6OH49PityV_Pv5ytYwwRp6vXxpoDrHl7_SoaBJUtbGA" status-code=200
+
+# 首页营销卡片与推广 Feed
+^https?:\/\/capi\.lkcoffee\.com\/resource\/m\/(sys\/common\/modules|sys\/homePage\/common\/modules|eorder\/product\/popHomepageFeedList|eorder\/product\/popAppTagProductList) mock-response-body data-type=text data="wGuXh3k6ipVNTOP-PKFGfOysIhsvhcF4N2SiR2GSyucpYEtgD4-CYIMARDl628MA3oZuAIZTcm2DHfDflXrnIVy6oQMjmu6jupfsf-gH2CBOBz7MAQnTfelaat0MrHfshNIQ_lEYLS37mM0gGzsQVqvgy06Df5m6ibgN2lHBjSreMHYshoUPLfAqoEMVRuAHllimYzShILtcmN6Vi3kK3_-WkhN4Dx7-RvZJjWtknAboFtPlSVUiuQkBr-bHHX2UM8jiwKEd82aAHfP_BUs6_Mywj7NZc5zq-DbYeV2N60w3KHJ0QFBjVNPMP9Q9D5pX4AnSqE_I5ACa9woRbUyHQ8UpOep4ZXelkaEIcmfvYj9lT2-mZIC6Q1ZsRs2C7-wsofkw7unUgUa_xyPdyDzya6R4gLq-GrYkJgpTOQMr3RkeDRJ3gU8XGCW-LZh-HtMv4g5vH6uXKRJjoYxqNzoJy6OH49PityV_Pv5ytYwwRp6vXxpoDrHl7_SoaBJUtbGA" status-code=200
+
+# 活动/秒杀弹窗、AI Lucky 浮窗、菜单轮播与任务推广条
+^https?:\/\/capi\.lkcoffee\.com\/resource\/(m\/activity\/newDormantUser|seckill\/ar\/campaignBaseInfo|m\/aigc\/showAIButton|m\/newAigc\/saveBubbleSchemeExposure|m\/sys\/app\/carousel|user\/task\/taskMenuPushBar) mock-response-body data-type=text data="wGuXh3k6ipVNTOP-PKFGfOysIhsvhcF4N2SiR2GSyucpYEtgD4-CYIMARDl628MA3oZuAIZTcm2DHfDflXrnIVy6oQMjmu6jupfsf-gH2CBOBz7MAQnTfelaat0MrHfshNIQ_lEYLS37mM0gGzsQVqvgy06Df5m6ibgN2lHBjSreMHYshoUPLfAqoEMVRuAHllimYzShILtcmN6Vi3kK3_-WkhN4Dx7-RvZJjWtknAboFtPlSVUiuQkBr-bHHX2UM8jiwKEd82aAHfP_BUs6_Mywj7NZc5zq-DbYeV2N60w3KHJ0QFBjVNPMP9Q9D5pX4AnSqE_I5ACa9woRbUyHQ8UpOep4ZXelkaEIcmfvYj9lT2-mZIC6Q1ZsRs2C7-wsofkw7unUgUa_xyPdyDzya6R4gLq-GrYkJgpTOQMr3RkeDRJ3gU8XGCW-LZh-HtMv4g5vH6uXKRJjoYxqNzoJy6OH49PityV_Pv5ytYwwRp6vXxpoDrHl7_SoaBJUtbGA" status-code=200
+
+# 「我的」页面冗余推广模块
+^https?:\/\/capi\.lkcoffee\.com\/resource\/m\/(growUp\/calendarList|promotion\/giftCard\/topPage|sys\/base\/myLittleLuck) mock-response-body data-type=text data="wGuXh3k6ipVNTOP-PKFGfOysIhsvhcF4N2SiR2GSyucpYEtgD4-CYIMARDl628MA3oZuAIZTcm2DHfDflXrnIVy6oQMjmu6jupfsf-gH2CBOBz7MAQnTfelaat0MrHfshNIQ_lEYLS37mM0gGzsQVqvgy06Df5m6ibgN2lHBjSreMHYshoUPLfAqoEMVRuAHllimYzShILtcmN6Vi3kK3_-WkhN4Dx7-RvZJjWtknAboFtPlSVUiuQkBr-bHHX2UM8jiwKEd82aAHfP_BUs6_Mywj7NZc5zq-DbYeV2N60w3KHJ0QFBjVNPMP9Q9D5pX4AnSqE_I5ACa9woRbUyHQ8UpOep4ZXelkaEIcmfvYj9lT2-mZIC6Q1ZsRs2C7-wsofkw7unUgUa_xyPdyDzya6R4gLq-GrYkJgpTOQMr3RkeDRJ3gU8XGCW-LZh-HtMv4g5vH6uXKRJjoYxqNzoJy6OH49PityV_Pv5ytYwwRp6vXxpoDrHl7_SoaBJUtbGA" status-code=200
+
+[Mitm]
+hostname = capi.lkcoffee.com, 152.136.248.40
