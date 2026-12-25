@@ -1,19 +1,20 @@
 #!name=喜马拉雅去广告增强
-#!desc=补充拦截喜马拉雅 v9.5+ 新接入的腾讯音乐（TME）广告联盟、MADBOXi/科大讯飞/阿里汇川/优量汇漏网广告域名、腾讯云容灾 HTTPDNS (gslbtx) 及自家新增广告接口，配合现有喜马拉雅去广告插件彻底清除开屏与弹窗广告。
+#!desc=补充拦截喜马拉雅 v9.5+ 新接入的腾讯音乐（TME）广告联盟、MADBOXi/科大讯飞/阿里汇川/优量汇漏网广告域名、腾讯云容灾与明文 IP HTTPDNS 逃逸及自家新增广告接口，配合现有喜马拉雅去广告插件彻底清除开屏与弹窗广告。
 #!author=Mars
 #!date=2026-12-25
 #!homepage=https://github.com/Marsdlc/loon-plugins
 
 # 说明：
-# 1. 喜马拉雅新版已接入腾讯音乐（TME）商业化广告联盟（tpp/1.2），tmead.y.qq.com 被拦后会改走 tmeadkg.y.qq.com 与 ad.tencentmusic.com。
-# 2. 当 gslbali.ximalaya.com 的 HTTPDNS 被拦截后，客户端会在 ~200ms 内切换至腾讯云容灾域名 gslbtx.ximalaya.com 进行 IP 调度，本插件一并拦截。
+# 1. 喜马拉雅新版已接入腾讯音乐（TME）商业化广告联盟（tpp/1.2），tmead.y.qq.com 被拦后会改走 tmeadkg.y.qq.com、ad.tencentmusic.com 及 mc.tencentmusic.com。
+# 2. 当 gslbali.ximalaya.com (HTTPS) 与 gslbtx.ximalaya.com 被拦截后，客户端会降级直连 IP (如 47.100.227.85:80) 发起明文 HTTP /linkeye-cloud/httpdns/ 调度请求，本插件一并通用拦截。
 # 3. 同步补充拦截实测抓包中漏网的 MADBOXi、科大讯飞 VoiceAds、阿里汇川素材 CDN、优量汇上报域名及喜马拉雅自家激励广告/弹窗接口。
 # 4. 不拦截 *.qrstuvwxyzab.com 与 *.bvglb.com（音频播放 PCDN 节点）；若不使用 QQ音乐/酷狗等 TME 系 App，可按需取消下方 p.tencentmusic.com 与 api.tencentmusic.com 的注释。
-# 5. 首次启用后请彻底划掉喜马拉雅后台（必要时清除 App 内缓存）再重新冷启动，以清掉已缓存到本地的开屏素材。
+# 5. 首次启用后请彻底划掉喜马拉雅后台（若仍出现已缓存的旧开屏，需清理缓存或卸载重装清掉本地广告缓存）。
 
 [Rule]
 # 腾讯音乐（TME）商业化广告联盟
 DOMAIN,ad.tencentmusic.com,REJECT
+DOMAIN,mc.tencentmusic.com,REJECT
 DOMAIN,tmeadkg.y.qq.com,REJECT
 DOMAIN,tmead.y.qq.com,REJECT
 # 若设备不使用 QQ音乐/酷狗等 TME 系 App，可取消下面两行注释进一步阻断配置拉取
@@ -27,14 +28,16 @@ DOMAIN,image.uczzd.cn,REJECT
 DOMAIN,sdkreport.e.qq.com,REJECT
 DOMAIN,gatherer.m.qq.com,REJECT
 
-# 喜马拉雅自家新增广告域名与腾讯云容灾 HTTPDNS
+# 喜马拉雅自家新增广告域名与容灾/明文 IP HTTPDNS 逃逸
 DOMAIN,ad-incentive.ximalaya.com,REJECT
 DOMAIN,gslbtx.ximalaya.com,REJECT
+URL-REGEX,^http:\/\/[^\/]+\/linkeye-cloud\/httpdns\/,REJECT
 
 [Rewrite]
-# 喜马拉雅自家漏网广告资源位与弹窗接口
+# 喜马拉雅 HTTPDNS (HTTP/HTTPS 兜底) 与自家漏网广告资源位/弹窗接口
+^https?:\/\/gslb(ali|tx)\.ximalaya\.com\/linkeye-cloud\/httpdns\/ reject
 ^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/mobile-resource-position\/resource\/advertising\/ reject-dict
 ^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/firework-callback\/v2\/ad\/popup\/ reject-dict
 
 [Mitm]
-hostname = mobile.ximalaya.com, mobilehera.ximalaya.com, mobwsa.ximalaya.com
+hostname = mobile.ximalaya.com, mobilehera.ximalaya.com, mobwsa.ximalaya.com, gslbali.ximalaya.com
